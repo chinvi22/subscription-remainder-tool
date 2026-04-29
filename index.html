@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Legal Rights Learning for Kids</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eaf6ff;
+    text-align: center;
+}
+
+.container {
+    background: white;
+    margin: 20px auto;
+    padding: 20px;
+    width: 350px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px gray;
+}
+
+button {
+    padding: 10px;
+    margin: 5px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+input, select {
+    padding: 8px;
+    margin: 5px;
+}
+
+.correct { color: green; }
+.wrong { color: red; }
+</style>
+
+</head>
+<body>
+
+<h1>🎓 Learn Legal Rights</h1>
+
+<!-- LOGIN -->
+<div class="container" id="loginDiv">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Username"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <button onclick="login()">Login</button>
+    <p id="loginMsg"></p>
+</div>
+
+<!-- GAME -->
+<div class="container" id="gameDiv" style="display:none;">
+    <h2>Welcome <span id="user"></span> 👋</h2>
+
+    <!-- Fill -->
+    <h3>Fill in the blanks</h3>
+    <div id="fillContainer"></div>
+
+    <!-- MCQ -->
+    <h3>Multiple Choice</h3>
+    <div id="mcqContainer"></div>
+
+    <!-- Match -->
+    <h3>Match the Following</h3>
+    <div id="matchContainer"></div>
+
+    <button onclick="checkAll()">Submit All</button>
+
+    <h3 id="score"></h3>
+
+    <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+// LOGIN
+function login(){
+    let user = username.value;
+    let pass = password.value;
+
+    if(user && pass){
+        localStorage.setItem("user", user);
+        showGame();
+    } else {
+        loginMsg.innerText="Enter details!";
+    }
+}
+
+function showGame(){
+    let user = localStorage.getItem("user");
+    if(user){
+        loginDiv.style.display="none";
+        gameDiv.style.display="block";
+        document.getElementById("user").innerText=user;
+        loadQuestions();
+    }
+}
+
+function logout(){
+    localStorage.removeItem("user");
+    location.reload();
+}
+
+// QUESTIONS DATA
+let fillQuestions = [
+    {q:"Every child has the right to ____.", a:"education"},
+    {q:"Children must be protected from ____ labor.", a:"child"},
+    {q:"Every child has the right to ____ care.", a:"health"}
+];
+
+let mcqQuestions = [
+    {q:"Which is a child’s right?", options:["Work in factories","Go to school","No education"], answer:1},
+    {q:"Children should be protected from?", options:["Play","Dangerous work","Education"], answer:1},
+    {q:"Right to health means?", options:["No food","Medical care","No school"], answer:1}
+];
+
+let matchQuestions = [
+    {q:"Education", correct:"School"},
+    {q:"Health", correct:"Hospital"},
+    {q:"Protection", correct:"Safety"}
+];
+
+// LOAD QUESTIONS
+function loadQuestions(){
+    // Fill
+    fillQuestions.forEach((item,i)=>{
+        fillContainer.innerHTML += `
+        <p>${item.q} <input id="fill${i}"></p>`;
+    });
+
+    // MCQ
+    mcqQuestions.forEach((item,i)=>{
+        mcqContainer.innerHTML += `<p>${item.q}</p>`;
+        item.options.forEach((opt,j)=>{
+            mcqContainer.innerHTML += `
+            <label>
+            <input type="radio" name="mcq${i}" value="${j}"> ${opt}
+            </label><br>`;
+        });
+    });
+
+    // Match
+    matchQuestions.forEach((item,i)=>{
+        matchContainer.innerHTML += `
+        <p>${item.q} →
+        <select id="match${i}">
+            <option value="">Select</option>
+            <option>School</option>
+            <option>Hospital</option>
+            <option>Safety</option>
+        </select></p>`;
+    });
+}
+
+// CHECK ALL
+function checkAll(){
+    let scoreCount=0;
+    let total= fillQuestions.length + mcqQuestions.length + matchQuestions.length;
+
+    // Fill check
+    fillQuestions.forEach((item,i)=>{
+        let val=document.getElementById("fill"+i).value.toLowerCase();
+        if(val===item.a) scoreCount++;
+    });
+
+    // MCQ check
+    mcqQuestions.forEach((item,i)=>{
+        let selected=document.querySelector(`input[name="mcq${i}"]:checked`);
+        if(selected && parseInt(selected.value)===item.answer){
+            scoreCount++;
+        }
+    });
+
+    // Match check
+    matchQuestions.forEach((item,i)=>{
+        let val=document.getElementById("match"+i).value;
+        if(val===item.correct){
+            scoreCount++;
+        }
+    });
+
+    score.innerText = `🎯 Your Score: ${scoreCount} / ${total}`;
+}
+
+// AUTO LOGIN
+showGame();
+</script>
+
+</body>
+</html>
